@@ -3,154 +3,711 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>오늘의 할일</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>가위바위보 게임</title>
+    <style>
+        /* ========== 기본 스타일 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        /* ========== 컨테이너 ========== */
+        .container {
+            position: relative;
+            width: 90%;
+            max-width: 900px;
+            height: 90vh;
+            max-height: 700px;
+        }
+
+        /* ========== 우측 상단 스코어보드 ========== */
+        .scoreboard {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-width: 250px;
+            z-index: 100;
+        }
+
+        .score-item {
+            margin-bottom: 15px;
+        }
+
+        .score-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .current-streak {
+            font-size: 32px;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        /* ========== 게임 영역 ========== */
+        .game-area {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        /* ========== 상태 표시 영역 ========== */
+        .status-area {
+            position: absolute;
+            top: 40px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .status-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .countdown {
+            font-size: 60px;
+            font-weight: bold;
+            color: #764ba2;
+            animation: countdownPulse 1s ease-in-out;
+        }
+
+        @keyframes countdownPulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ========== 게임 버튼 ========== */
+        .buttons-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 50px;
+        }
+
+        .game-button {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            border: none;
+            font-size: 48px;
+            cursor: pointer;
+            background: #f0f0f0;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-button:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            background: #e0e0e0;
+        }
+
+        .game-button:active:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .game-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .game-button.rock {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .game-button.rock:hover:not(:disabled) {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%);
+        }
+
+        /* ========== 결과 표시 ========== */
+        .result-area {
+            text-align: center;
+            margin-bottom: 30px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .choices {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 60px;
+            min-height: 70px;
+        }
+
+        .choice-item {
+            text-align: center;
+        }
+
+        .choice-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .vs {
+            font-size: 24px;
+            color: #999;
+            align-self: center;
+            margin: 0 20px;
+        }
+
+        .result-text {
+            font-size: 60px;
+            font-weight: bold;
+            margin-top: 20px;
+            animation: resultPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes resultPop {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .win {
+            color: #4CAF50;
+        }
+
+        .draw {
+            color: #FFC107;
+        }
+
+        .lose {
+            color: #F44336;
+        }
+
+        /* ========== 모달 ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .modal-subtitle {
+            font-size: 16px;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        .modal-record {
+            font-size: 32px;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 20px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-family: inherit;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .modal-button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .modal-button:active {
+            transform: translateY(0);
+        }
+
+        /* ========== 반응형 디자인 ========== */
+        @media (max-width: 768px) {
+            .scoreboard {
+                top: 10px;
+                right: 10px;
+                padding: 15px;
+                min-width: 200px;
+            }
+
+            .score-value {
+                font-size: 14px;
+            }
+
+            .current-streak {
+                font-size: 24px;
+            }
+
+            .game-button {
+                width: 90px;
+                height: 90px;
+                font-size: 36px;
+            }
+
+            .buttons-container {
+                gap: 20px;
+            }
+
+            .choices {
+                gap: 20px;
+                font-size: 40px;
+            }
+
+            .result-text {
+                font-size: 40px;
+            }
+
+            .status-text {
+                font-size: 16px;
+            }
+
+            .countdown {
+                font-size: 40px;
+            }
+        }
+    </style>
 </head>
-<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md">
-        <!-- 헤더 -->
-        <div class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-gray-800 mb-2">오늘의 할일</h1>
-            <p class="text-gray-600">오늘 해야 할 일들을 정리하세요</p>
+<body>
+    <!-- 우측 상단 스코어보드 -->
+    <div class="scoreboard">
+        <div class="score-item">
+            <div class="score-label">최고 연승 기록</div>
+            <div class="score-value" id="bestRecord">기록 없음</div>
+        </div>
+        <div class="score-item">
+            <div class="score-label">현재 연승 수</div>
+            <div class="current-streak" id="currentStreak">0</div>
+        </div>
+    </div>
+
+    <!-- 게임 컨테이너 -->
+    <div class="container">
+        <!-- 상태 표시 영역 (3-2-1 카운트다운 또는 대기 메시지) -->
+        <div class="status-area">
+            <div class="status-text" id="statusText">가위, 바위, 보 중 하나를 선택하세요!</div>
+            <div class="countdown" id="countdown" style="display: none;"></div>
         </div>
 
-        <!-- 메인 카드 -->
-        <div class="bg-white rounded-2xl shadow-xl p-6">
-            <!-- 입력 영역 -->
-            <div class="flex gap-2 mb-6">
-                <input
-                    type="text"
-                    id="todoInput"
-                    placeholder="할 일을 입력하세요..."
-                    class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-indigo-500 transition-colors"
-                    onkeypress="if(event.key === 'Enter') addTodo()"
-                >
-                <button
-                    onclick="addTodo()"
-                    class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors shadow-md"
-                >
-                    추가
-                </button>
+        <!-- 게임 메인 영역 -->
+        <div class="game-area">
+            <!-- 게임 버튼 (가위, 바위, 보) -->
+            <div class="buttons-container">
+                <button class="game-button" id="rockBtn" onclick="playGame('rock')">✊</button>
+                <button class="game-button" id="paperBtn" onclick="playGame('paper')">🖐️</button>
+                <button class="game-button" id="scissorsBtn" onclick="playGame('scissors')">✌️</button>
             </div>
 
-            <!-- 할일 목록 -->
-            <div id="todoList" class="space-y-2">
-                <p class="text-center text-gray-400 py-8">아직 할 일이 없습니다</p>
-            </div>
-        </div>
-
-        <!-- 하단 통계 -->
-        <div class="mt-6 grid grid-cols-2 gap-4">
-            <div class="bg-white rounded-lg shadow p-4 text-center">
-                <p class="text-2xl font-bold text-indigo-600" id="totalCount">0</p>
-                <p class="text-gray-600 text-sm">전체</p>
-            </div>
-            <div class="bg-white rounded-lg shadow p-4 text-center">
-                <p class="text-2xl font-bold text-green-600" id="completedCount">0</p>
-                <p class="text-gray-600 text-sm">완료됨</p>
+            <!-- 결과 표시 영역 -->
+            <div class="result-area">
+                <div class="choices" id="choices" style="display: none;"></div>
+                <div class="result-text" id="resultText" style="display: none;"></div>
             </div>
         </div>
     </div>
 
+    <!-- 닉네임 입력 모달 -->
+    <div class="modal" id="nicknameModal">
+        <div class="modal-content">
+            <div class="modal-title">🎉 새로운 기록!</div>
+            <div class="modal-subtitle">축하합니다! 새로운 최고 연승 기록을 달성했습니다.</div>
+            <div class="modal-record" id="newRecord">0승</div>
+            <input
+                type="text"
+                class="modal-input"
+                id="nicknameInput"
+                placeholder="닉네임을 입력하세요 (1-10자)"
+                maxlength="10"
+            >
+            <button class="modal-button" onclick="saveNickname()">저장하기</button>
+        </div>
+    </div>
+
     <script>
-        const todoInput = document.getElementById('todoInput');
-        const todoList = document.getElementById('todoList');
-        const totalCount = document.getElementById('totalCount');
-        const completedCount = document.getElementById('completedCount');
-        const STORAGE_KEY = 'todoList';
+        // ========== 상수 및 변수 선언 ==========
+        const CHOICES = {
+            rock: '✊',
+            paper: '🖐️',
+            scissors: '✌️'
+        };
 
-        // localStorage에서 할일 불러오기
-        function loadTodos() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            return saved ? JSON.parse(saved) : [];
+        const KOREAN_NAMES = {
+            rock: '바위',
+            paper: '보',
+            scissors: '가위'
+        };
+
+        // 게임 상태
+        let currentStreak = 0;           // 현재 연승 수
+        let bestRecord = 0;              // 최고 연승 기록
+        let bestNickname = '';           // 최고 기록 달성자 닉네임
+        let isGameActive = false;        // 게임 진행 중 여부
+
+        // ========== LocalStorage 관련 함수 ==========
+        // localStorage에서 저장된 최고 기록 데이터 로드
+        function loadRecords() {
+            const saved = localStorage.getItem('rockPaperScissorsRecord');
+            if (saved) {
+                const data = JSON.parse(saved);
+                bestRecord = data.bestRecord || 0;
+                bestNickname = data.bestNickname || '';
+            }
+            updateScoreboard();
         }
 
-        // localStorage에 할일 저장하기
-        function saveTodos(todos) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+        // 현재 기록을 localStorage에 저장
+        function saveRecords() {
+            const data = {
+                bestRecord: bestRecord,
+                bestNickname: bestNickname
+            };
+            localStorage.setItem('rockPaperScissorsRecord', JSON.stringify(data));
         }
 
-        function addTodo() {
-            const text = todoInput.value.trim();
-            if (!text) return;
+        // ========== UI 업데이트 함수 ==========
+        // 스코어보드 업데이트
+        function updateScoreboard() {
+            const currentStreakEl = document.getElementById('currentStreak');
+            const bestRecordEl = document.getElementById('bestRecord');
 
-            const todos = loadTodos();
-            const newTodo = {
-                id: Date.now(),
-                text: text,
-                completed: false
+            currentStreakEl.textContent = currentStreak;
+
+            if (bestRecord === 0) {
+                bestRecordEl.textContent = '기록 없음';
+            } else {
+                bestRecordEl.textContent = `${bestNickname} - ${bestRecord}승`;
+            }
+        }
+
+        // 상태 메시지 업데이트
+        function setStatusText(text) {
+            document.getElementById('statusText').textContent = text;
+        }
+
+        // 게임 버튼 활성화/비활성화
+        function setButtonsEnabled(enabled) {
+            document.getElementById('rockBtn').disabled = !enabled;
+            document.getElementById('paperBtn').disabled = !enabled;
+            document.getElementById('scissorsBtn').disabled = !enabled;
+        }
+
+        // ========== 게임 로직 함수 ==========
+        // 메인 게임 실행 함수
+        async function playGame(userChoice) {
+            // 게임 진행 중이면 중복 클릭 방지
+            if (isGameActive) return;
+
+            isGameActive = true;
+            setButtonsEnabled(false);
+
+            // 선택지 초기화
+            document.getElementById('choices').style.display = 'none';
+            document.getElementById('resultText').style.display = 'none';
+
+            // 3-2-1 카운트다운 실행
+            await countdown();
+
+            // AI 선택
+            const aiChoice = getAIChoice();
+
+            // 결과 표시
+            displayChoices(userChoice, aiChoice);
+            const result = compareChoices(userChoice, aiChoice);
+            displayResult(result);
+
+            // 연승 기록 업데이트
+            updateStreak(result);
+
+            // 게임 상태 초기화
+            isGameActive = false;
+            setButtonsEnabled(true);
+            setStatusText('가위, 바위, 보 중 하나를 선택하세요!');
+        }
+
+        // 3-2-1 카운트다운 표시
+        async function countdown() {
+            const countdownEl = document.getElementById('countdown');
+            const statusEl = document.getElementById('statusText');
+
+            statusEl.style.display = 'none';
+            countdownEl.style.display = 'block';
+
+            for (let i = 3; i >= 1; i--) {
+                countdownEl.textContent = i;
+                await sleep(1000);
+            }
+
+            countdownEl.style.display = 'none';
+            statusEl.style.display = 'block';
+        }
+
+        // 슬립 함수 (ms 단위의 지연)
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // AI가 랜덤으로 선택
+        function getAIChoice() {
+            const choices = ['rock', 'paper', 'scissors'];
+            return choices[Math.floor(Math.random() * 3)];
+        }
+
+        // 사용자와 AI의 선택지 표시
+        function displayChoices(userChoice, aiChoice) {
+            const choicesEl = document.getElementById('choices');
+            choicesEl.innerHTML = `
+                <div class="choice-item">
+                    ${CHOICES[userChoice]}
+                    <div class="choice-label">당신</div>
+                </div>
+                <div class="vs">VS</div>
+                <div class="choice-item">
+                    ${CHOICES[aiChoice]}
+                    <div class="choice-label">AI</div>
+                </div>
+            `;
+            choicesEl.style.display = 'flex';
+        }
+
+        // 승패 판정
+        function compareChoices(userChoice, aiChoice) {
+            if (userChoice === aiChoice) {
+                return 'draw';  // 무승부
+            }
+
+            // 승리 조건
+            const winConditions = {
+                rock: 'scissors',      // 바위가 가위를 이김
+                paper: 'rock',         // 보가 바위를 이김
+                scissors: 'paper'      // 가위가 보를 이김
             };
 
-            todos.push(newTodo);
-            saveTodos(todos);
-            renderTodos();
-            todoInput.value = '';
-            todoInput.focus();
+            if (winConditions[userChoice] === aiChoice) {
+                return 'win';          // 승리
+            }
+
+            return 'lose';             // 패배
         }
 
-        function renderTodos() {
-            const todos = loadTodos();
-            todoList.innerHTML = '';
+        // 결과 화면에 표시
+        function displayResult(result) {
+            const resultEl = document.getElementById('resultText');
+            resultEl.style.display = 'block';
 
-            if (todos.length === 0) {
-                todoList.innerHTML = '<p class="text-center text-gray-400 py-8">아직 할 일이 없습니다</p>';
-                updateStats();
+            if (result === 'win') {
+                resultEl.textContent = '승!';
+                resultEl.className = 'result-text win';
+            } else if (result === 'draw') {
+                resultEl.textContent = '무!';
+                resultEl.className = 'result-text draw';
+            } else {
+                resultEl.textContent = '패!';
+                resultEl.className = 'result-text lose';
+            }
+        }
+
+        // 연승 기록 업데이트
+        function updateStreak(result) {
+            if (result === 'win') {
+                // 이기면 연승 수 증가
+                currentStreak++;
+            } else if (result === 'draw') {
+                // 비기면 연승 수 유지
+                // (아무것도 하지 않음)
+            } else if (result === 'lose') {
+                // 지면 현재 연승 수가 최고 기록보다 높은지 확인
+                if (currentStreak > bestRecord) {
+                    // 새로운 최고 기록 달성!
+                    bestRecord = currentStreak;
+                    showNicknameModal();
+                }
+                // 연승 수를 0으로 초기화
+                currentStreak = 0;
+            }
+
+            // 스코어보드 업데이트
+            updateScoreboard();
+        }
+
+        // ========== 모달 관련 함수 ==========
+        // 닉네임 입력 모달 표시
+        function showNicknameModal() {
+            const modal = document.getElementById('nicknameModal');
+            const newRecordEl = document.getElementById('newRecord');
+            const nicknameInput = document.getElementById('nicknameInput');
+
+            newRecordEl.textContent = `${bestRecord}승`;
+            nicknameInput.value = '';
+            nicknameInput.focus();
+
+            modal.classList.add('active');
+
+            // Enter 키로도 저장 가능
+            nicknameInput.onkeypress = (e) => {
+                if (e.key === 'Enter') {
+                    saveNickname();
+                }
+            };
+        }
+
+        // 닉네임 저장
+        function saveNickname() {
+            const nicknameInput = document.getElementById('nicknameInput');
+            const nickname = nicknameInput.value.trim();
+
+            // 유효성 검사
+            if (nickname === '') {
+                alert('닉네임을 입력해주세요!');
+                nicknameInput.focus();
                 return;
             }
 
-            todos.forEach(todo => {
-                const todoItem = document.createElement('div');
-                todoItem.className = 'flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors';
+            if (nickname.length > 10) {
+                alert('닉네임은 10자 이하여야 합니다!');
+                return;
+            }
 
-                const checkbox = document.createElement('input');
-                checkbox.type = 'checkbox';
-                checkbox.checked = todo.completed;
-                checkbox.className = 'w-5 h-5 text-indigo-500 rounded cursor-pointer';
-                checkbox.onchange = () => {
-                    const todos = loadTodos();
-                    const updated = todos.map(t =>
-                        t.id === todo.id ? { ...t, completed: checkbox.checked } : t
-                    );
-                    saveTodos(updated);
-                    renderTodos();
-                };
+            // 닉네임 저장
+            bestNickname = nickname;
+            saveRecords();
+            updateScoreboard();
 
-                const text_el = document.createElement('span');
-                text_el.textContent = todo.text;
-                text_el.className = 'flex-1 text-gray-800';
-                if (todo.completed) {
-                    text_el.classList.add('line-through', 'text-gray-400');
-                }
-
-                const deleteBtn = document.createElement('button');
-                deleteBtn.textContent = '삭제';
-                deleteBtn.className = 'text-red-500 hover:text-red-700 text-sm font-semibold';
-                deleteBtn.onclick = () => {
-                    const todos = loadTodos();
-                    const filtered = todos.filter(t => t.id !== todo.id);
-                    saveTodos(filtered);
-                    renderTodos();
-                };
-
-                todoItem.appendChild(checkbox);
-                todoItem.appendChild(text_el);
-                todoItem.appendChild(deleteBtn);
-                todoList.appendChild(todoItem);
-            });
-
-            updateStats();
+            // 모달 닫기
+            const modal = document.getElementById('nicknameModal');
+            modal.classList.remove('active');
         }
 
-        function updateStats() {
-            const todos = loadTodos();
-            const completed = todos.filter(t => t.completed).length;
-
-            totalCount.textContent = todos.length;
-            completedCount.textContent = completed;
-        }
-
-        // 페이지 로드될 때 저장된 할일 불러오기
-        document.addEventListener('DOMContentLoaded', renderTodos);
+        // ========== 초기화 ==========
+        // 페이지 로드 시 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            loadRecords();
+        });
     </script>
 </body>
 </html>
